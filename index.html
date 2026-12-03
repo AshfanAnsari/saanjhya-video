@@ -71,18 +71,10 @@
     background:var(--ink); color:#F2F0EB; font-family:'Jakarta',sans-serif; font-weight:800; font-size:13px;
     display:flex; align-items:center; gap:8px;
   }
-  /* ---------- logo beat ---------- */
-  .logobeat{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:6;
-    display:flex; align-items:center; gap:18px; pointer-events:none}
-  .logobeat .line{width:110px; height:1.5px; background:var(--ink); transform:scaleX(0)}
-  .logobeat .line.l{transform-origin:right center}
-  .logobeat .line.r{transform-origin:left center}
-  .logobeat .smark{width:52px; height:52px; font-size:26px; opacity:0}
   /* entrance-hidden (JS runs the timeline; no-JS / reduced motion shows all) */
   .js .anim{opacity:0}
   @media (prefers-reduced-motion: reduce){
     .js .anim{opacity:1 !important}
-    .logobeat{display:none}
   }
   @media (max-width:700px){
     .word{font-size:31vw; top:47%}
@@ -97,7 +89,7 @@
   <div class="stage">
     <div class="push" id="push">
       <div class="word anim" id="word">SAANJHYA</div>
-      <div class="filmwrap anim" id="filmwrap">
+      <div class="filmwrap" id="filmwrap">
         <video id="film" src="film.mp4" poster="poster.jpg" muted playsinline preload="auto"></video>
       </div>
       <div class="subtext anim" id="subtext">
@@ -113,10 +105,6 @@
     </header>
 
     <button class="cornerbtn anim" id="cornerbtn" aria-label="Pause the film"><span id="cornericon">❚❚</span></button>
-
-    <div class="logobeat" id="logobeat" aria-hidden="true">
-      <div class="line l"></div><div class="smark" id="logomark">S</div><div class="line r"></div>
-    </div>
   </div>
 
 <script src="gsap.min.js"></script>
@@ -141,29 +129,20 @@
 
   if (reduced || !window.gsap){
     document.querySelectorAll('.anim').forEach(function(el){ el.style.opacity = 1; });
-    var lb = document.getElementById('logobeat'); if (lb) lb.style.display = 'none';
     setIcon(); return;
   }
 
-  /* ===== Vibe X entrance — logo beat → empty hold → subject (blur-fade) → text (staggered fade) → slow push ===== */
+  /* ===== Opening animation = the TEXTS appearing, nothing else moves =====
+     His film is simply there from the first frame, playing her emote.
+     No logo beat, no blur-fade on the film, no camera push — the hero is static
+     apart from the staggered whole-line text fades and the film itself. */
+  var p0 = film.play(); if (p0 && p0.catch) p0.catch(function(){});
   var tl = gsap.timeline({defaults:{ease:'power2.out'}});
-  /* 1 · logo beat (0–1.05s) */
-  tl.to('#logomark', {opacity:1, scale:1, duration:.55, ease:'back.out(1.6)'}, 0.05)
-    .fromTo('#logomark', {scale:.82}, {scale:1, duration:.55, ease:'back.out(1.6)'}, 0.05)
-    .to('.logobeat .line.l', {scaleX:1, duration:.6, ease:'power2.inOut'}, .35)
-    .to('.logobeat .line.r', {scaleX:1, duration:.6, ease:'power2.inOut'}, .35)
-  /* 2 · empty beat (1.15–1.85s) */
-    .to('#logobeat', {opacity:0, duration:.45, ease:'power1.in'}, 1.15)
-  /* 3 · subject beat (1.85–3.0s): she fades in blurred → sharp; film starts as she sharpens */
-    .fromTo('#filmwrap', {opacity:0, filter:'blur(22px)'}, {opacity:1, filter:'blur(0px)', duration:1.15}, 1.85)
-    .call(function(){ var p = film.play(); if (p && p.catch) p.catch(function(){}); }, null, 2.0)
-  /* 4 · text beat (2.9s →): all text fades in together over ~1s — wordmark leads, subtext +0.25s, chrome +0.43s */
-    .to('#word',       {opacity:1, duration:.95}, 2.9)
-    .to('#subtext',    {opacity:1, duration:.95}, 3.15)
-    .to('#sitehead',   {opacity:1, duration:.9},  3.33)
-    .to('#collection', {opacity:1, duration:.9},  3.33)
-    .to('#cornerbtn',  {opacity:1, duration:.9},  3.33)
-  /* 5 · NO camera push — his film is a locked-off static shot, so the hero stays static. */
+  tl.to('#word',       {opacity:1, duration:.95}, 0.35)
+    .to('#subtext',    {opacity:1, duration:.95}, 0.60)
+    .to('#sitehead',   {opacity:1, duration:.9},  0.78)
+    .to('#collection', {opacity:1, duration:.9},  0.78)
+    .to('#cornerbtn',  {opacity:1, duration:.9},  0.78);
   setIcon();
 })();
 </script>
