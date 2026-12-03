@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SAANJHYA — Vol. 01 · The Lemon Edit</title>
+<meta name="description" content="SAANJHYA — hand block printed clothing. Where Simplicity Meets Style. Vol. 01 — The Lemon Edit.">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  @font-face{font-family:'Anton';src:url('Anton-Regular.ttf') format('truetype');font-display:swap}
+  @font-face{font-family:'Jakarta';src:url('PlusJakartaSans.ttf') format('truetype');font-weight:100 900;font-display:swap}
+  @font-face{font-family:'SerifIt';src:url('InstrumentSerif-Italic.ttf') format('truetype');font-style:italic;font-display:swap}
+  :root{
+    --ink:#121210; --pink:#E84393;
+    --stage-hi:#B2B2B2; --stage-mid:#B8B8B8; --stage-lo:#C5C5C5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:'Jakarta',sans-serif; color:var(--ink); overflow:hidden;
+    background:radial-gradient(125% 95% at 50% 42%, #CACACA 0%, #BABABA 52%, #AAAAAA 100%);
+  }
+  /* ---------- stage ---------- */
+  .stage{position:fixed; inset:0; overflow:hidden}
+  .push{position:absolute; inset:0; transform-origin:50% 52%; will-change:transform}
+  /* giant word — passes behind her white-grey space */
+  .word{
+    position:absolute; left:50%; top:51.5%; transform:translate(-50%,-50%);
+    font-family:'Anton',sans-serif; font-size:clamp(90px,26.5vw,410px); line-height:.94;
+    letter-spacing:.01em; color:var(--ink); white-space:nowrap; user-select:none;
+  }
+  /* the film — edges feathered so the rectangle melts into the stage */
+  .filmwrap{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:min(1180px,92vw);
+    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 42px,#000 calc(100% - 42px),transparent 100%),linear-gradient(to bottom,transparent 0,#000 42px,#000 calc(100% - 42px),transparent 100%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(to right,transparent 0,#000 42px,#000 calc(100% - 42px),transparent 100%),linear-gradient(to bottom,transparent 0,#000 42px,#000 calc(100% - 42px),transparent 100%);
+    mask-composite:intersect;
+    will-change:filter,opacity;
+  }
+  .filmwrap video{display:block; width:100%; height:auto}
+  /* left subtext block (Vibe X position) */
+  .subtext{position:absolute; left:5.5vw; bottom:15.5vh; max-width:300px}
+  .tagline{font-family:'SerifIt',serif; font-style:italic; font-size:clamp(21px,2vw,27px); line-height:1.25; color:var(--ink)}
+  .smalline{margin-top:12px; font-weight:800; font-size:10px; letter-spacing:.32em; color:rgba(18,18,16,.78)}
+  /* collection line under her feet */
+  .collection{
+    position:absolute; left:50%; bottom:6.2vh; transform:translateX(-50%);
+    display:flex; align-items:center; gap:10px; white-space:nowrap;
+    font-weight:800; font-size:11.5px; letter-spacing:.26em; color:var(--ink);
+  }
+  .collection .sq{width:9px; height:9px; background:var(--pink); flex:none}
+  /* ---------- header ---------- */
+  header{
+    position:absolute; top:0; left:0; right:0; height:60px; z-index:5;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 clamp(16px,3.5vw,44px);
+  }
+  .brand{display:flex; align-items:center; gap:11px}
+  .smark{width:34px; height:34px; border-radius:50%; background:var(--ink); color:#F2F0EB;
+    display:flex; align-items:center; justify-content:center; font-family:'Anton',sans-serif; font-size:17px; padding-top:2px}
+  .brandname{font-weight:800; font-size:13px; letter-spacing:.24em}
+  .menubtn{width:42px; height:42px; border-radius:50%; border:1.5px solid var(--ink); background:transparent;
+    color:var(--ink); font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center}
+  .menubtn:focus-visible,.cornerbtn:focus-visible{outline:2px solid var(--pink); outline-offset:3px}
+  /* ---------- corner button ---------- */
+  .cornerbtn{
+    position:absolute; right:clamp(16px,3.5vw,44px); bottom:4.6vh; z-index:5;
+    min-width:48px; height:48px; padding:0 16px; border-radius:999px; border:none; cursor:pointer;
+    background:var(--ink); color:#F2F0EB; font-family:'Jakarta',sans-serif; font-weight:800; font-size:13px;
+    display:flex; align-items:center; gap:8px;
+  }
+  /* ---------- logo beat ---------- */
+  .logobeat{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:6;
+    display:flex; align-items:center; gap:18px; pointer-events:none}
+  .logobeat .line{width:110px; height:1.5px; background:var(--ink); transform:scaleX(0)}
+  .logobeat .line.l{transform-origin:right center}
+  .logobeat .line.r{transform-origin:left center}
+  .logobeat .smark{width:52px; height:52px; font-size:26px; opacity:0}
+  /* entrance-hidden (JS runs the timeline; no-JS / reduced motion shows all) */
+  .js .anim{opacity:0}
+  @media (prefers-reduced-motion: reduce){
+    .js .anim{opacity:1 !important}
+    .logobeat{display:none}
+  }
+  @media (max-width:700px){
+    .word{font-size:31vw; top:47%}
+    .filmwrap{width:97vw}
+    .subtext{left:6vw; bottom:auto; top:11.5vh; max-width:250px}
+    .collection{bottom:4.5vh; font-size:10px}
+    .cornerbtn{bottom:3.6vh}
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="push" id="push">
+      <div class="word anim" id="word">SAANJHYA</div>
+      <div class="filmwrap anim" id="filmwrap">
+        <video id="film" src="film.mp4" poster="poster.jpg" muted playsinline preload="auto"></video>
+      </div>
+      <div class="subtext anim" id="subtext">
+        <div class="tagline">Where Simplicity<br>Meets Style.</div>
+        <div class="smalline">HAND BLOCK PRINTED · MADE IN INDIA</div>
+      </div>
+      <div class="collection anim" id="collection"><span class="sq"></span>VOL. 01 — THE LEMON EDIT</div>
+    </div>
+
+    <header class="anim" id="sitehead">
+      <div class="brand"><div class="smark">S</div><div class="brandname">SAANJHYA</div></div>
+      <button class="menubtn" aria-label="Menu">≡</button>
+    </header>
+
+    <button class="cornerbtn anim" id="cornerbtn" aria-label="Pause the film"><span id="cornericon">❚❚</span></button>
+
+    <div class="logobeat" id="logobeat" aria-hidden="true">
+      <div class="line l"></div><div class="smark" id="logomark">S</div><div class="line r"></div>
+    </div>
+  </div>
+
+<script src="gsap.min.js"></script>
+<script>
+(function(){
+  var film = document.getElementById('film');
+  var btn  = document.getElementById('cornerbtn');
+  var icon = document.getElementById('cornericon');
+  var ended = false;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setIcon(){ icon.textContent = ended ? '↻' : (film.paused ? '▶' : '❚❚');
+    btn.setAttribute('aria-label', ended ? 'Play the film again' : (film.paused ? 'Play the film' : 'Pause the film')); }
+  film.addEventListener('ended', function(){ ended = true; setIcon(); });
+  film.addEventListener('play',  function(){ if (film.currentTime < (film.duration || 1e9)) ended = false; setIcon(); });
+  film.addEventListener('pause', setIcon);
+  btn.addEventListener('click', function(){
+    if (ended){ film.currentTime = 0; ended = false; film.play(); }
+    else if (film.paused){ film.play(); } else { film.pause(); }
+    setIcon();
+  });
+
+  if (reduced || !window.gsap){
+    document.querySelectorAll('.anim').forEach(function(el){ el.style.opacity = 1; });
+    var lb = document.getElementById('logobeat'); if (lb) lb.style.display = 'none';
+    setIcon(); return;
+  }
+
+  /* ===== Vibe X entrance — logo beat → empty hold → subject (blur-fade) → text (staggered fade) → slow push ===== */
+  var tl = gsap.timeline({defaults:{ease:'power2.out'}});
+  /* 1 · logo beat (0–1.05s) */
+  tl.to('#logomark', {opacity:1, scale:1, duration:.55, ease:'back.out(1.6)'}, 0.05)
+    .fromTo('#logomark', {scale:.82}, {scale:1, duration:.55, ease:'back.out(1.6)'}, 0.05)
+    .to('.logobeat .line.l', {scaleX:1, duration:.6, ease:'power2.inOut'}, .35)
+    .to('.logobeat .line.r', {scaleX:1, duration:.6, ease:'power2.inOut'}, .35)
+  /* 2 · empty beat (1.15–1.85s) */
+    .to('#logobeat', {opacity:0, duration:.45, ease:'power1.in'}, 1.15)
+  /* 3 · subject beat (1.85–3.0s): she fades in blurred → sharp; film starts as she sharpens */
+    .fromTo('#filmwrap', {opacity:0, filter:'blur(22px)'}, {opacity:1, filter:'blur(0px)', duration:1.15}, 1.85)
+    .call(function(){ var p = film.play(); if (p && p.catch) p.catch(function(){}); }, null, 2.0)
+  /* 4 · text beat (2.9s →): all text fades in together over ~1s — wordmark leads, subtext +0.25s, chrome +0.43s */
+    .to('#word',       {opacity:1, duration:.95}, 2.9)
+    .to('#subtext',    {opacity:1, duration:.95}, 3.15)
+    .to('#sitehead',   {opacity:1, duration:.9},  3.33)
+    .to('#collection', {opacity:1, duration:.9},  3.33)
+    .to('#cornerbtn',  {opacity:1, duration:.9},  3.33)
+  /* 5 · one slow continuous push on the whole composition */
+    .fromTo('#push', {scale:1}, {scale:1.07, duration:16, ease:'power1.inOut'}, 3.6);
+  setIcon();
+})();
+</script>
+</body>
+</html>
